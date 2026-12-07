@@ -15,8 +15,14 @@ npm run build    # makes the final site in the dist/ folder
 npm run preview  # shows the built dist/ site locally
 ```
 
-To publish, upload the `dist/` folder to any static host (Netlify, Vercel,
-Cloudflare Pages, GitHub Pages). No server setup is needed.
+## Hosting (Cloudflare Pages, free)
+
+The site is hosted on Cloudflare Pages, connected to this GitHub repository.
+Every push to `main` rebuilds and republishes the site automatically.
+Cloudflare build settings: framework preset **Vite** (or none), build command
+`npm run build`, output directory `dist`.
+
+GitHub Actions (`.github/workflows/ci.yml`) only checks that the code builds.
 
 ## Where to change things
 
