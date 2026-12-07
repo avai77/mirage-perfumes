@@ -15,9 +15,10 @@ npm run build    # makes the final site in the dist/ folder
 npm run preview  # shows the built dist/ site locally
 ```
 
-## Hosting (Cloudflare Pages, free)
+## Hosting (Cloudflare, free)
 
-The site is hosted on Cloudflare Pages, connected to this GitHub repository.
+Live at https://mirage-perfumes.aydarov1582.workers.dev — hosted on Cloudflare
+(Workers & Pages, free plan), connected to this GitHub repository.
 Every push to `main` rebuilds and republishes the site automatically.
 Cloudflare build settings: framework preset **Vite** (or none), build command
 `npm run build`, output directory `dist`.
