@@ -17,7 +17,7 @@ npm run preview  # shows the built dist/ site locally
 
 ## Hosting (Cloudflare, free)
 
-Live at https://mirage-perfumes.aydarov1582.workers.dev — hosted on Cloudflare
+Hosted on Cloudflare
 (Workers & Pages, free plan), connected to this GitHub repository.
 Every push to `main` rebuilds and republishes the site automatically.
 Cloudflare build settings: framework preset **Vite** (or none), build command
