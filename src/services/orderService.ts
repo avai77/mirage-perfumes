@@ -6,18 +6,14 @@
  * Today: builds a readable Russian message and opens WhatsApp with it,
  * so the customer just presses "Send".
  *
- * Later with a CRM: inside `submitOrder`, first POST the order to the CRM
- * (so it is saved as a deal/lead), then still open WhatsApp if you like:
- *
- *   await fetch('https://your-crm.example/api/orders', {
- *     method: 'POST',
- *     headers: { 'Content-Type': 'application/json' },
- *     body: JSON.stringify(order),
- *   });
+ * With a CRM or Telegram notifications: set `ordersApi: true` in
+ * config/site.ts. Each order is then also sent to our own /api/orders
+ * (worker/index.ts), which passes it on. The secret keys live there, on the
+ * server, and never in this code, because anyone can read website code.
  *
  * The cart page calls `submitOrder(order)` and doesn't care what happens inside.
  */
-import { CURRENCY, SITE } from '../config/site';
+import { SITE } from '../config/site';
 import { formatPrice } from '../utils/format';
 import type { CartItem } from '../context/cartTypes';
 
@@ -35,6 +31,8 @@ export interface CustomerDetails {
 }
 
 export interface Order {
+  /** Short number the customer and the manager both see, e.g. "2312-4821". */
+  number: string;
   items: CartItem[];
   customer: CustomerDetails;
   total: number;
@@ -53,7 +51,7 @@ export function buildOrderMessage(order: Order): string {
   const { customer } = order;
   const lines: string[] = [];
 
-  lines.push('Здравствуйте! Хочу оформить заказ на сайте Mirage Perfumes:');
+  lines.push(`Здравствуйте! Заказ № ${order.number} с сайта Mirage Perfumes:`);
   lines.push('');
   order.items.forEach((item, i) => {
     lines.push(
@@ -82,16 +80,34 @@ export function buildQuestionMessage(productTitle: string, volumeMl?: number): s
   return `Здравствуйте! Интересует аромат ${productTitle}${size}. Есть в наличии?`;
 }
 
+/** "2312-4821": day + month + 4 random digits. Easy to say over the phone. */
+export function newOrderNumber(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(now.getDate())}${two(now.getMonth() + 1)}-${1000 + Math.floor(Math.random() * 9000)}`;
+}
+
 /**
- * Sends the order. Returns the WhatsApp link that was opened, which the
- * page can show as a fallback button if a popup blocker stopped it.
+ * Sends the order. Returns the WhatsApp link that was opened, so the page can
+ * offer it again if the browser blocked the new window.
  */
-export async function submitOrder(order: Order): Promise<string> {
-  // >>> CRM: save the order here before opening WhatsApp (see comment at the top).
+export function submitOrder(order: Order): string {
+  if (SITE.ordersApi) {
+    // `keepalive` lets the request finish even while WhatsApp is opening.
+    // A failure must never stop the customer: WhatsApp still gets the order.
+    fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order),
+      keepalive: true,
+    }).catch(() => {});
+  }
   const link = whatsappLink(buildOrderMessage(order));
+  // Open straight away, in the same click: browsers block windows opened later.
   window.open(link, '_blank', 'noopener');
   return link;
 }
 
-// Re-exported so pages can show "сом" without importing the config separately.
-export { CURRENCY };
+/** Asking for a perfume that is not on the site. */
+export function buildWishMessage(wish: string): string {
+  return `Здравствуйте! Ищу аромат «${wish}». Можете помочь?`;
+}

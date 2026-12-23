@@ -34,7 +34,7 @@ export interface ScentNotes {
 export interface Product {
   /** Unique id. When a CRM is connected, use the CRM's product id here. */
   id: string;
-  /** Part of the page address: /#/perfume/<slug>. Latin letters, digits, dashes. */
+  /** Part of the page address: /perfume/<slug>. Latin letters, digits, dashes. */
   slug: string;
   brand: string;
   name: string;
@@ -47,11 +47,16 @@ export interface Product {
   variants: ProductVariant[];
   isBestseller?: boolean;
   isNew?: boolean;
+  /** Other ways people type the name in search, e.g. in Cyrillic: ['саваж']. */
+  aliases?: string[];
   /**
-   * Photo URL. Put photos in /public/products/ and write e.g. "/products/sauvage.webp".
-   * If empty, a drawn bottle placeholder is shown instead.
+   * Real photo. Put it in /public/products/ and write e.g. "/products/sauvage.webp".
+   * As soon as it is set, it is shown instead of the illustration.
    */
   image?: string;
-  /** Colour of the drawn placeholder bottle (only used when there is no photo). */
-  accent?: string;
+  /**
+   * Name of an illustrative render in /public/bottles/ (without ".webp").
+   * Shown only while there is no real photo.
+   */
+  illustration?: string;
 }

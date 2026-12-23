@@ -2,24 +2,28 @@
  * Cart types, kept in their own file so both the cart and the
  * order service can use them without importing React code.
  */
-import type { Concentration } from '../types/product';
+import type { Concentration, Product, ProductVariant } from '../types/product';
+
+/** What we remember in the browser: only WHICH bottle and HOW MANY. */
+export interface SavedLine {
+  productId: string;
+  volumeMl: number;
+  quantity: number;
+}
 
 /**
- * One line in the cart. We copy the product details we need
- * (brand, name, price...) so the cart still shows correctly
- * even if the catalog changes later.
+ * One line in the cart as shown on the page and sent in the order.
+ * Name and price always come fresh from the catalog, so an old cart
+ * can never order at yesterday's price.
  */
-export interface CartItem {
-  productId: string;
+export interface CartItem extends SavedLine {
   slug: string;
   brand: string;
   name: string;
   concentration: Concentration;
-  volumeMl: number;
   price: number;
-  quantity: number;
   image?: string;
-  accent?: string;
+  illustration?: string;
 }
 
 export interface CartContextValue {
@@ -28,8 +32,12 @@ export interface CartContextValue {
   count: number;
   /** Total price in som. */
   total: number;
-  addItem: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
+  /** Adds a bottle and opens the quick cart. */
+  addItem: (product: Product, variant: ProductVariant, quantity?: number) => void;
   setQuantity: (productId: string, volumeMl: number, quantity: number) => void;
   removeItem: (productId: string, volumeMl: number) => void;
   clear: () => void;
+  /** Quick cart panel. */
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
 }

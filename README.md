@@ -1,4 +1,4 @@
-# Mirage Perfumes — website
+# Mirage Perfumes: website
 
 Storefront for Mirage Perfumes (Bishkek, Kyrgyzstan). All site text is in Russian.
 Built with **React + TypeScript + Vite**. No online payment: the cart sends a
@@ -6,69 +6,75 @@ ready-made order to WhatsApp.
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install      # once, downloads dependencies
-npm run dev      # starts a local site at http://localhost:5173 (auto-reloads on save)
-npm run build    # makes the final site in the dist/ folder
-npm run preview  # shows the built dist/ site locally
+npm run dev      # local site at http://localhost:5173, reloads on save
+npm test         # checks search, scent finder, orders
+npm run build    # makes the final site in dist/ and checks your product list
+npm run preview  # runs the built site exactly like Cloudflare does (build first)
 ```
 
-## Hosting (Cloudflare, free)
+## Before you advertise the site
 
-Hosted on Cloudflare
-(Workers & Pages, free plan), connected to this GitHub repository.
-Every push to `main` rebuilds and republishes the site automatically.
-Cloudflare build settings: framework preset **Vite** (or none), build command
-`npm run build`, output directory `dist`.
-
-GitHub Actions (`.github/workflows/ci.yml`) only checks that the code builds.
+1. **Products.** Replace the examples in `src/data/products.ts`. The steps are at
+   the top of that file. When everything is real, set `CATALOG_IS_SAMPLE = false`.
+2. **Site address.** In Cloudflare open the Worker, then **Settings → Build →
+   Variables**, add `SITE_URL` = `https://your-address` and rebuild. Without it,
+   links shared in WhatsApp and Telegram show no picture, and there is no sitemap.
+3. **Reviews.** Add real ones to `src/data/reviews.ts`. The section appears by itself.
 
 ## Where to change things
 
 | What | File |
 |---|---|
-| Phone, WhatsApp, Instagram, pickup address, delivery, payment methods, cities | `src/config/site.ts` |
-| Products (placeholders now) | `src/data/products.ts` |
-| Reviews (placeholders now) | `src/data/reviews.ts` |
-| Product photos | put files in `public/products/` and set `image: '/products/name.webp'` |
+| Phone, WhatsApp, Instagram, pickup, delivery, payment, cities | `src/config/site.ts` |
+| Products and prices | `src/data/products.ts` |
+| Product photos | put in `public/products/`, then set `image: '/products/name.webp'` |
+| Reviews | `src/data/reviews.ts` |
 | Colours and fonts | top of `src/styles/global.css` (`:root` block) |
-| Logo | `src/assets/logo.webp` and `src/assets/logo-mark.webp` |
+| Page titles and descriptions for Google and link previews | `src/lib/seo.ts` |
+| Which note belongs to which scent family | `src/lib/scent.ts` |
+| Cyrillic spellings for search ("диор") | `src/lib/search.ts` and `aliases` of a product |
 
 ## Project structure
 
 ```
 src/
   config/site.ts            contacts, delivery, payment settings
-  types/product.ts          the Product type (shape of every product)
-  data/                     local products + reviews (temporary "database")
+  data/                     products and reviews (temporary "database")
   services/
-    productService.ts       ⬅ the ONLY place products are loaded from
-    orderService.ts         ⬅ the ONLY place orders leave the site (WhatsApp today)
-    useAsync.ts             helper to load async data in components
-  context/                  shopping cart (saved in localStorage)
-  components/               header, footer, product card, icons, etc.
-  pages/                    one file per page
+    productService.ts       the ONLY place products are loaded from
+    orderService.ts         the ONLY place orders leave the site
+  lib/                      search, scent finder, page titles, storage
+  context/                  catalog, cart and favourites for all components
+  components/  pages/       what you see
   styles/global.css         all styles, mobile-first
+worker/index.ts             small server part: passes orders to Telegram or a CRM
+tools/prerender.mjs         writes a finished HTML file for every page
+tools/*.py                  made the bottle pictures (not needed to run the site)
 ```
 
-## Adding a CRM later
+The bottle pictures are illustrations, not photos of the real bottles, and the
+perfume page says so. A real photo replaces the picture as soon as you add it.
 
-The site was built so a CRM can be plugged in by changing two files:
+## Orders into Telegram or a CRM
 
-1. **`src/services/productService.ts`** — replace the body of `getProducts()` /
-   `getProductBySlug()` with a `fetch()` to the CRM API and convert its answer to
-   the `Product` type. Pages already wait for data asynchronously, so nothing else changes.
-2. **`src/services/orderService.ts`** — in `submitOrder()`, POST the order to the CRM
-   (creates a lead/deal) before or instead of opening WhatsApp.
+WhatsApp only gets an order after the customer presses "Send" there. To also get
+every order straight away:
 
-Note: CRM API keys must never be placed in this front-end code (anyone could read
-them). When the time comes, add a tiny server/serverless function
-(e.g. Netlify/Vercel Functions) that holds the key and talks to the CRM.
+1. In Cloudflare open the Worker, then **Settings → Variables and Secrets**, and add as *Secret*:
+   - for Telegram: `TELEGRAM_BOT_TOKEN` (from @BotFather) and `TELEGRAM_CHAT_ID`;
+   - for a CRM: `CRM_WEBHOOK_URL`, the address that receives the order as JSON.
+2. Set `ordersApi: true` in `src/config/site.ts` and push.
 
-## Routing
+Keys never go into the code: this repository is public. To load **products** from
+a CRM, change only `getProducts()` in `src/services/productService.ts`.
 
-Addresses look like `site.kg/#/catalog` (HashRouter), which works on any host.
-For clean addresses (`site.kg/catalog`), switch to `BrowserRouter` in `src/main.tsx`
-and add a "rewrite everything to /index.html" rule on your host.
+## Hosting (Cloudflare, free)
+
+Every push to `main` rebuilds and publishes the site. Build command
+`npm run build`, deploy command `npx wrangler deploy`. Settings are in
+`wrangler.jsonc`; its `name` must match the Worker's name in the dashboard.
+GitHub Actions (`.github/workflows/ci.yml`) only checks that the code works.

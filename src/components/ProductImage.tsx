@@ -1,44 +1,41 @@
 /**
- * Shows the product photo, or — while there are no photos yet — a drawn
- * bottle in the product's accent colour with the brand name on the label.
+ * Product picture: the real photo if there is one, otherwise an
+ * illustrative render from /public/bottles.
  */
 import type { Product } from '../types/product';
 import { publicUrl } from '../utils/format';
 
 interface Props {
-  product: Pick<Product, 'brand' | 'name' | 'image' | 'accent'>;
-  className?: string;
+  product: Pick<Product, 'brand' | 'name' | 'image' | 'illustration'>;
+  /** How wide the picture is on screen, so the browser downloads the right file. */
+  sizes: string;
+  /** true for the main picture of a page: load it first. */
+  priority?: boolean;
+  /** Empty alt when the name is written right next to the picture. */
+  decorative?: boolean;
+  viewTransitionName?: string;
 }
 
-export function ProductImage({ product, className = '' }: Props) {
-  if (product.image) {
-    return (
-      <img
-        className={`product-image ${className}`}
-        src={publicUrl(product.image)}
-        alt={`${product.brand} ${product.name}, флакон`}
-        loading="lazy"
-      />
-    );
-  }
-
-  const color = product.accent ?? '#C59C54';
+export function ProductImage({ product, sizes, priority, decorative, viewTransitionName }: Props) {
+  const file = `/bottles/${product.illustration ?? 'default'}`;
+  const source = product.image
+    ? { src: publicUrl(product.image) }
+    : {
+        src: publicUrl(`${file}.webp`),
+        srcSet: `${publicUrl(`${file}-400.webp`)} 400w, ${publicUrl(`${file}.webp`)} 800w`,
+        sizes,
+      };
   return (
-    <div className={`product-image product-image--placeholder ${className}`}>
-      <svg viewBox="0 0 120 160" role="img" aria-label={`${product.brand} ${product.name}, флакон`}>
-        {/* cap */}
-        <rect x="47" y="14" width="26" height="20" rx="2" fill="#C59C54" />
-        <rect x="53" y="34" width="14" height="8" fill="#B08A48" />
-        {/* bottle */}
-        <path d="M30 44h60l6 92a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8l6-92Z" fill={color} opacity="0.92" />
-        {/* glass shine */}
-        <path d="M36 52h8l-3 80h-8l3-80Z" fill="#fff" opacity="0.18" />
-        {/* label */}
-        <rect x="40" y="82" width="40" height="30" rx="1" fill="#F7F3EC" opacity="0.95" />
-        <text x="60" y="99" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize="8" fill="#1C1A17">
-          {product.brand.length > 12 ? product.brand.split(' ').map((w) => w[0]).join('') : product.brand}
-        </text>
-      </svg>
-    </div>
+    <img
+      className="product-image"
+      {...source}
+      width="800"
+      height="1000"
+      alt={decorative ? '' : `${product.brand} ${product.name}`}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+      style={viewTransitionName ? { viewTransitionName } : undefined}
+    />
   );
 }

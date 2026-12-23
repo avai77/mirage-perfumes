@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { usePageTitle } from '../components/usePageTitle';
 
 export function NotFoundPage() {
-  usePageTitle('Страница не найдена');
   return (
-    <div className="container page section narrow center">
-      <h1 className="section__title">Страница не найдена</h1>
-      <p>Возможно, ссылка устарела.</p>
-      <Link to="/" className="btn btn--dark">На главную</Link>
+    <div className="container page empty">
+      <h1>Это был мираж</h1>
+      <p>Такой страницы нет. Возможно, ссылка устарела.</p>
+      <div className="actions">
+        <Link to="/catalog" className="btn btn--dark">Открыть каталог</Link>
+        <Link to="/" className="btn btn--line">На главную</Link>
+      </div>
     </div>
   );
 }

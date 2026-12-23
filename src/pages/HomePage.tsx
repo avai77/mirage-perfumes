@@ -1,88 +1,93 @@
 /**
- * HOME PAGE (landing)
- * Sections, top to bottom:
- *  1. Hero            4. Scent vibes        7. How to order
- *  2. Brand strip     5. Why us             8. Delivery band
- *  3. Featured perfumes with tabs  6. Reviews
+ * HOME PAGE
+ *  1. Hero            4. Brands
+ *  2. Bestsellers     5. How ordering works
+ *  3. Scent finder    6. Reviews (or Instagram while there are none)
  */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import logo from '../assets/logo.webp';
+import { HeroScene } from '../components/HeroScene';
 import { ProductCard } from '../components/ProductCard';
-import { Reveal } from '../components/Reveal';
-import { usePageTitle } from '../components/usePageTitle';
-import { CardIcon, SparkIcon, StarIcon, TagIcon, TruckIcon } from '../components/Icons';
 import { SITE } from '../config/site';
+import { useProducts } from '../context/hooks';
 import { REVIEWS } from '../data/reviews';
+import { FAMILIES, FAMILY_IDS } from '../lib/scent';
 import { whatsappLink } from '../services/orderService';
-import { getBrands, getProducts } from '../services/productService';
-import { useAsync } from '../services/useAsync';
-import type { Product, Vibe } from '../types/product';
-import { VIBE_LABELS } from '../utils/format';
+import { brandsOf } from '../services/productService';
+import type { Product } from '../types/product';
+import { publicUrl } from '../utils/format';
 
-/** Tabs of the "Избранное" section. Each tab is a filter function. */
+/** Tabs of the featured section. Each tab is a filter function. */
 const TABS: { id: string; label: string; test: (p: Product) => boolean }[] = [
-  { id: 'best', label: 'Хиты продаж', test: (p) => !!p.isBestseller },
-  { id: 'male', label: 'Для него', test: (p) => p.gender === 'male' },
+  { id: 'best', label: 'Хиты', test: (p) => !!p.isBestseller },
   { id: 'female', label: 'Для неё', test: (p) => p.gender === 'female' },
+  { id: 'male', label: 'Для него', test: (p) => p.gender === 'male' },
   { id: 'unisex', label: 'Унисекс', test: (p) => p.gender === 'unisex' },
 ];
+const FEATURED_LIMIT = 4;
 
-/** How many cards to show in the featured section. */
-const FEATURED_LIMIT = 8;
+/** Pictures behind the scent families, from /public/bottles. */
+const FAMILY_PICTURES: Record<(typeof FAMILY_IDS)[number], string> = {
+  fresh: 'creed-silver-mountain-water',
+  floral: 'pdm-delina',
+  fruit: 'lattafa-yara',
+  spice: 'lattafa-khamrah',
+  sweet: 'tom-ford-tobacco-vanille',
+  wood: 'dior-sauvage-edp',
+};
 
 export function HomePage() {
-  usePageTitle();
-  const { data: products = [] } = useAsync(getProducts);
-  const { data: brands = [] } = useAsync(getBrands);
-  const [tab, setTab] = useState(TABS[0].id);
-
-  const featured = useMemo(() => {
-    const t = TABS.find((x) => x.id === tab) ?? TABS[0];
-    return products.filter(t.test).slice(0, FEATURED_LIMIT);
-  }, [products, tab]);
+  const products = useProducts();
+  const [tab, setTab] = useState(TABS[0]);
+  const featured = products.filter(tab.test).slice(0, FEATURED_LIMIT);
 
   return (
     <>
       {/* ---------- 1. HERO ---------- */}
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero">
+        <HeroScene />
         <div className="container hero__inner">
-          <div className="hero__text">
-            <p className="eyebrow">Нишевая и дизайнерская парфюмерия</p>
-            <h1 id="hero-title" className="hero__title">
-              Ароматы мировых домов по&nbsp;честной цене
-            </h1>
-            <p className="hero__lead">
-              Dior, Chanel, Creed, Tom Ford, Lattafa и другие любимые бренды в одном месте.
-              Бесплатная доставка по всему Кыргызстану за {SITE.delivery.time}.
-            </p>
-            <div className="hero__actions">
-              <Link to="/catalog" className="btn btn--gold">
-                Смотреть каталог
-              </Link>
-              <a className="btn btn--ghost-light" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-                Написать в WhatsApp
-              </a>
-            </div>
-          </div>
-          <div className="hero__visual">
-            <img src={logo} alt="Логотип Mirage Perfumes" width="560" height="508" />
+          <h1>Ароматы мировых домов по&nbsp;честной цене</h1>
+          <p>Нишевая и дизайнерская парфюмерия. Бесплатно доставим по всему Кыргызстану за {SITE.delivery.time}.</p>
+          <div className="actions">
+            <Link to="/catalog" className="btn btn--gold">Смотреть каталог</Link>
+            <Link to="/finder" className="btn btn--glass">Подобрать аромат</Link>
           </div>
         </div>
       </section>
 
-      {/* ---------- 2. BRANDS ---------- */}
-      <section className="section section--tight brands" aria-labelledby="brands-title">
+      {/* ---------- 2. FEATURED ---------- */}
+      <section className="section" aria-labelledby="featured-title">
         <div className="container">
-          <h2 id="brands-title" className="section__title section__title--center">
-            Выберите любимый дом
-          </h2>
-          <ul className="brand-strip">
-            {brands.map((brand) => (
-              <li key={brand}>
-                {/* Each brand opens the catalog already filtered by that brand */}
-                <Link to={`/catalog?brand=${encodeURIComponent(brand)}`} className="brand-strip__item">
-                  {brand}
+          <div className="section__head">
+            <h2 id="featured-title">Избранное Mirage</h2>
+            <div className="tabs" role="group" aria-label="Категории">
+              {TABS.map((t) => (
+                <button key={t.id} type="button" aria-pressed={tab.id === t.id} onClick={() => setTab(t)}>{t.label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="grid">
+            {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+          <p className="section__more"><Link to="/catalog" className="btn btn--line">Все ароматы: {products.length}</Link></p>
+        </div>
+      </section>
+
+      {/* ---------- 3. SCENT FINDER ---------- */}
+      <section className="section section--dark" aria-labelledby="finder-title">
+        <div className="container">
+          <div className="split">
+            <h2 id="finder-title">С чего начинается ваш аромат?</h2>
+            <p>Выберите, что вам ближе. Ещё три коротких вопроса, и покажем подходящие ароматы.</p>
+          </div>
+          <ul className="families">
+            {FAMILY_IDS.map((f) => (
+              <li key={f}>
+                <Link to={`/finder?family=${f}`} className="family">
+                  <img src={publicUrl(`/bottles/${FAMILY_PICTURES[f]}-400.webp`)} alt="" width="400" height="500" loading="lazy" />
+                  <span className="family__name">{FAMILIES[f].label}</span>
+                  <span className="family__hint">{FAMILIES[f].hint}</span>
                 </Link>
               </li>
             ))}
@@ -90,155 +95,60 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ---------- 3. FEATURED ---------- */}
-      <section className="section" id="featured" aria-labelledby="featured-title">
+      {/* ---------- 4. BRANDS ---------- */}
+      <section className="section" aria-labelledby="brands-title">
         <div className="container">
-          <div className="section__head">
-            <div>
-              <p className="eyebrow eyebrow--dark">Каталог</p>
-              <h2 id="featured-title" className="section__title">Избранное Mirage</h2>
-            </div>
-            <Link to="/catalog" className="link-arrow">Все ароматы →</Link>
-          </div>
-
-          <div className="tabs" role="tablist" aria-label="Категории">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls="featured-panel"
-                className="tabs__tab"
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-              </button>
+          <h2 id="brands-title" className="visually-hidden">Бренды</h2>
+          <ul className="brands">
+            {brandsOf(products).map(({ name, count }) => (
+              <li key={name}>
+                {/* Opens the catalog already filtered by this brand */}
+                <Link to={`/catalog?brand=${encodeURIComponent(name)}`}>{name}<sup>{count}</sup></Link>
+              </li>
             ))}
-          </div>
-
-          <div id="featured-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="product-grid">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- 4. SCENT VIBES ---------- */}
-      <section className="section section--sand" aria-labelledby="vibes-title">
-        <div className="container">
-          <p className="eyebrow eyebrow--dark">Подбор по настроению</p>
-          <h2 id="vibes-title" className="section__title">Не знаете, что выбрать?</h2>
-          <div className="vibe-grid">
-            {(Object.keys(VIBE_LABELS) as Vibe[]).map((vibe, i) => (
-              <Reveal key={vibe} delay={i * 80}>
-                <Link to={`/catalog?vibe=${vibe}`} className={`vibe-card vibe-card--${vibe}`}>
-                  <h3 className="vibe-card__title">{VIBE_LABELS[vibe].title}</h3>
-                  <p className="vibe-card__text">{VIBE_LABELS[vibe].text}</p>
-                  <span className="vibe-card__more">Подобрать →</span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- 5. WHY US ---------- */}
-      <section className="section section--dark" aria-labelledby="why-title">
-        <div className="container">
-          <p className="eyebrow">Mirage Perfumes</p>
-          <h2 id="why-title" className="section__title">Почему выбирают нас</h2>
-          <ul className="feature-grid">
-            <Reveal as="li" className="feature">
-              <SparkIcon />
-              <h3>Проверяем каждый флакон</h3>
-              <p>Перед отправкой осматриваем флакон и упаковку, чтобы аромат пришёл в идеальном состоянии.</p>
-            </Reveal>
-            <Reveal as="li" className="feature" delay={80}>
-              <TagIcon />
-              <h3>Честные цены</h3>
-              <p>Цены ниже, чем в бутиках, без скрытых наценок.</p>
-            </Reveal>
-            <Reveal as="li" className="feature" delay={160}>
-              <TruckIcon />
-              <h3>Бесплатная доставка</h3>
-              <p>По всему Кыргызстану за {SITE.delivery.time}. Бишкек, Ош и все регионы.</p>
-            </Reveal>
-            <Reveal as="li" className="feature" delay={240}>
-              <CardIcon />
-              <h3>Удобная оплата</h3>
-              <p>Mbank, O!Деньги, перевод по номеру телефона или наличными при самовывозе.</p>
-            </Reveal>
           </ul>
+        </div>
+      </section>
+
+      {/* ---------- 5. HOW IT WORKS ---------- */}
+      <section className="section section--amber" aria-labelledby="how-title">
+        <div className="container">
+          <h2 id="how-title">Заказ без регистрации и онлайн-оплаты</h2>
+          <ol className="steps">
+            <li><h3>Соберите корзину</h3><p>Выберите ароматы и объём, укажите имя, телефон и город.</p></li>
+            <li><h3>Отправьте в WhatsApp</h3><p>Готовый текст заказа откроется сам. Мы подтвердим наличие и ответим на вопросы.</p></li>
+            <li><h3>Получите посылку</h3><p>{SITE.delivery.price} {SITE.delivery.area} за {SITE.delivery.time}. Оплата: {SITE.paymentMethods.slice(0, 3).join(', ')}.</p></li>
+          </ol>
         </div>
       </section>
 
       {/* ---------- 6. REVIEWS ---------- */}
       <section className="section" aria-labelledby="reviews-title">
         <div className="container">
-          <p className="eyebrow eyebrow--dark">Отзывы</p>
-          <h2 id="reviews-title" className="section__title">Нам доверяют более 6&nbsp;000 подписчиков</h2>
-          <div className="review-grid">
-            {REVIEWS.map((r, i) => (
-              <Reveal as="figure" key={r.id} className="review" delay={i * 80}>
-                <div className="review__stars" aria-label={`Оценка ${r.rating} из 5`}>
-                  {Array.from({ length: r.rating }, (_, k) => (
-                    <StarIcon key={k} />
-                  ))}
+          {REVIEWS.length > 0 ? (
+            <>
+              <h2 id="reviews-title">Отзывы покупателей</h2>
+              <div className="reviews">
+                {REVIEWS.map((r) => (
+                  <figure key={r.id}>
+                    <blockquote>«{r.text}»</blockquote>
+                    <figcaption>{r.author}, {r.city}{r.product && <span>{r.product}</span>}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="split">
+              <h2 id="reviews-title">Отзывы и новинки смотрите в Instagram</h2>
+              <div>
+                <p>Нас читают больше 6&nbsp;000 человек. Уже заказывали у нас? Расскажите, как вам аромат.</p>
+                <div className="actions">
+                  <a className="btn btn--dark" href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer">{SITE.instagramHandle}</a>
+                  <a className="btn btn--line" href={whatsappLink('Здравствуйте! Хочу оставить отзыв о заказе: ')} target="_blank" rel="noopener noreferrer">Оставить отзыв</a>
                 </div>
-                <blockquote className="review__text">«{r.text}»</blockquote>
-                <figcaption className="review__author">
-                  {r.author}, {r.city}
-                  {r.product && <span className="review__product">{r.product}</span>}
-                </figcaption>
-              </Reveal>
-            ))}
-          </div>
-          <p className="center">
-            <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="link-arrow">
-              Больше отзывов в Instagram →
-            </a>
-          </p>
-        </div>
-      </section>
-
-      {/* ---------- 7. HOW TO ORDER ---------- */}
-      <section className="section section--sand" aria-labelledby="how-title">
-        <div className="container">
-          <p className="eyebrow eyebrow--dark">Просто и быстро</p>
-          <h2 id="how-title" className="section__title">Как сделать заказ</h2>
-          <ol className="steps">
-            <li className="step">
-              <span className="step__num">1</span>
-              <h3>Выберите аромат</h3>
-              <p>Добавьте понравившиеся флаконы в корзину.</p>
-            </li>
-            <li className="step">
-              <span className="step__num">2</span>
-              <h3>Заполните форму</h3>
-              <p>Имя, телефон и город. Заказ откроется в WhatsApp, останется нажать «Отправить».</p>
-            </li>
-            <li className="step">
-              <span className="step__num">3</span>
-              <h3>Получите посылку</h3>
-              <p>Подтвердим заказ и бесплатно доставим за {SITE.delivery.time}.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      {/* ---------- 8. DELIVERY BAND ---------- */}
-      <section className="cta-band" aria-labelledby="cta-title">
-        <div className="container cta-band__inner">
-          <div>
-            <h2 id="cta-title" className="cta-band__title">Нужна помощь с выбором?</h2>
-            <p>Напишите нам, подскажем аромат под ваш вкус и бюджет.</p>
-          </div>
-          <a className="btn btn--gold" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-            Написать в WhatsApp
-          </a>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>

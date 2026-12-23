@@ -3,62 +3,47 @@ import { SITE } from '../config/site';
 import { whatsappLink } from '../services/orderService';
 import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons';
 
-/** Current year for the copyright line (calculated once when the site loads). */
+const LINKS = [
+  { to: '/catalog', label: 'Каталог ароматов' },
+  { to: '/finder', label: 'Подбор аромата' },
+  { to: '/delivery', label: 'Доставка и оплата' },
+  { to: '/contacts', label: 'О нас и контакты' },
+];
+
 const YEAR = new Date().getFullYear();
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container site-footer__grid">
-        <div>
-          <p className="site-footer__logo">Mirage</p>
-          <p className="site-footer__tagline">{SITE.tagline}</p>
-          <div className="socials">
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <WhatsAppIcon size={22} />
-            </a>
-            <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <InstagramIcon />
-            </a>
-            <a href={SITE.telegramUrl} target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-              <TelegramIcon />
+    <footer className="footer">
+      <div className="container">
+        <div className="footer__ask">
+          <h2>Не нашли свой аромат?</h2>
+          <div>
+            <p>Напишите название или просто опишите, что любите. Подскажем и проверим наличие.</p>
+            <a className="btn btn--gold" href={whatsappLink('Здравствуйте! Помогите выбрать аромат.')} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon size={20} /> Написать в WhatsApp
             </a>
           </div>
         </div>
 
-        <nav aria-label="Меню в подвале">
-          <h2 className="site-footer__title">Покупателям</h2>
+        <div className="footer__grid">
+          <nav aria-label="Меню в подвале">
+            <ul>{LINKS.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}</ul>
+          </nav>
           <ul>
-            <li><Link to="/catalog">Каталог ароматов</Link></li>
-            <li><Link to="/delivery">Доставка и оплата</Link></li>
-            <li><Link to="/contacts">О нас и контакты</Link></li>
-            <li><Link to="/cart">Корзина</Link></li>
+            <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} /> {SITE.phoneDisplay}</a></li>
+            <li><a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer"><InstagramIcon size={18} /> {SITE.instagramHandle}</a></li>
+            <li><a href={SITE.telegramUrl} target="_blank" rel="noopener noreferrer"><TelegramIcon size={18} /> Telegram-канал</a></li>
           </ul>
-        </nav>
-
-        <div>
-          <h2 className="site-footer__title">Контакты</h2>
           <address>
-            <p>
-              WhatsApp:{' '}
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-                {SITE.phoneDisplay}
-              </a>
-            </p>
-            <p>
-              Instagram:{' '}
-              <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer">
-                {SITE.instagramHandle}
-              </a>
-            </p>
-            <p>Самовывоз: {SITE.city}, {SITE.pickupAddress} (по договорённости)</p>
-            <p>Бесплатная доставка {SITE.delivery.area}, {SITE.delivery.time}</p>
+            Самовывоз по договорённости:<br />{SITE.city}, {SITE.pickupAddress}
+            <br /><br />
+            Доставка {SITE.delivery.area}:<br />бесплатно, {SITE.delivery.time}
           </address>
         </div>
+        <p className="footer__legal">© {YEAR} {SITE.name}. Названия брендов принадлежат их владельцам.</p>
       </div>
-      <div className="container site-footer__bottom">
-        <p>© {YEAR} Mirage Perfumes</p>
-      </div>
+      <p className="footer__word" aria-hidden="true">Mirage</p>
     </footer>
   );
 }

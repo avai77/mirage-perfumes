@@ -4,17 +4,33 @@
  * These products and prices are examples, not real stock.
  * Replace them with your own perfumes. Each entry follows the
  * `Product` type from src/types/product.ts — your editor will warn you
- * if a field is missing or misspelled.
+ * if a field is missing or misspelled, and `npm run build` checks the list too.
+ *
+ * HOW TO REPLACE AN EXAMPLE WITH A REAL PERFUME
+ *  1. Put the photo in public/products/, e.g. public/products/sauvage.webp
+ *  2. Add  image: '/products/sauvage.webp'  to the product. The photo then
+ *     replaces the illustration everywhere.
+ *  3. When ALL products and prices are real, set CATALOG_IS_SAMPLE = false below.
  *
  * Later, when a CRM is connected, this file can be deleted: the
  * product list will come from the CRM through services/productService.ts.
  */
 import type { Product } from '../types/product';
 
+/**
+ * true  = the list below is still an example. The site then tells visitors that
+ *         price and stock are confirmed in WhatsApp, and does not send the
+ *         example prices to Google.
+ * false = everything is real. Google gets prices and stock for rich results.
+ */
+export const CATALOG_IS_SAMPLE: boolean = true;
+
 export const PRODUCTS: Product[] = [
   {
     id: 'p-001',
     slug: 'dior-sauvage-edp',
+    aliases: ['саваж', 'соваж'],
+    illustration: 'dior-sauvage-edp',
     brand: 'Dior',
     name: 'Sauvage',
     concentration: 'EDP',
@@ -32,11 +48,12 @@ export const PRODUCTS: Product[] = [
       { volumeMl: 100, price: 7900, oldPrice: 9500, inStock: true },
     ],
     isBestseller: true,
-    accent: '#3E5A78',
   },
   {
     id: 'p-002',
     slug: 'chanel-allure-homme-sport',
+    aliases: ['аллюр', 'алюр', 'спорт'],
+    illustration: 'chanel-allure-homme-sport',
     brand: 'Chanel',
     name: 'Allure Homme Sport',
     concentration: 'EDT',
@@ -50,11 +67,12 @@ export const PRODUCTS: Product[] = [
     description: 'Энергичная свежесть с морским бризом и мягкой ванильной базой.',
     variants: [{ volumeMl: 100, price: 7500, inStock: true }],
     isBestseller: true,
-    accent: '#8C8F94',
   },
   {
     id: 'p-003',
     slug: 'versace-eros-edt',
+    aliases: ['эрос'],
+    illustration: 'versace-eros-edt',
     brand: 'Versace',
     name: 'Eros',
     concentration: 'EDT',
@@ -70,11 +88,12 @@ export const PRODUCTS: Product[] = [
       { volumeMl: 50, price: 4200, inStock: true },
       { volumeMl: 100, price: 5600, inStock: true },
     ],
-    accent: '#2F8F8A',
   },
   {
     id: 'p-004',
     slug: 'creed-aventus',
+    aliases: ['авентус'],
+    illustration: 'creed-aventus',
     brand: 'Creed',
     name: 'Aventus',
     concentration: 'EDP',
@@ -85,14 +104,15 @@ export const PRODUCTS: Product[] = [
       heart: ['берёза', 'жасмин', 'пачули'],
       base: ['мускус', 'дубовый мох', 'амбра'],
     },
-    description: 'Легендарный аромат успеха: сочный ананас, дымная берёза и благородный мускус.',
+    description: 'Сочный ананас, дымная берёза и благородный мускус.',
     variants: [{ volumeMl: 100, price: 14900, inStock: true }],
     isBestseller: true,
-    accent: '#1F1F1F',
   },
   {
     id: 'p-005',
     slug: 'tom-ford-tobacco-vanille',
+    aliases: ['тобакко ваниль', 'табак ваниль'],
+    illustration: 'tom-ford-tobacco-vanille',
     brand: 'Tom Ford',
     name: 'Tobacco Vanille',
     concentration: 'EDP',
@@ -105,11 +125,12 @@ export const PRODUCTS: Product[] = [
     },
     description: 'Тёплый, обволакивающий табак с ванилью и какао. Роскошь для холодных вечеров.',
     variants: [{ volumeMl: 50, price: 12500, inStock: true }],
-    accent: '#7A4A2A',
   },
   {
     id: 'p-006',
     slug: 'lattafa-asad',
+    aliases: ['асад'],
+    illustration: 'lattafa-asad',
     brand: 'Lattafa',
     name: 'Asad',
     concentration: 'EDP',
@@ -123,11 +144,12 @@ export const PRODUCTS: Product[] = [
     description: 'Пряный и насыщенный восточный аромат с перцем, кофе и ванилью.',
     variants: [{ volumeMl: 100, price: 2900, inStock: true }],
     isBestseller: true,
-    accent: '#2B2B2B',
   },
   {
     id: 'p-007',
     slug: 'lattafa-khamrah',
+    aliases: ['хамра', 'кхамра'],
+    illustration: 'lattafa-khamrah',
     brand: 'Lattafa',
     name: 'Khamrah',
     concentration: 'EDP',
@@ -138,15 +160,16 @@ export const PRODUCTS: Product[] = [
       heart: ['финики', 'пралине', 'тубероза'],
       base: ['ваниль', 'бобы тонка', 'мирра'],
     },
-    description: 'Сладкий пряный восток: финики, корица и пралине. Один из самых популярных ароматов сезона.',
+    description: 'Сладкий пряный восток: финики, корица и пралине. Тёплый и праздничный.',
     variants: [{ volumeMl: 100, price: 3200, inStock: true }],
     isBestseller: true,
     isNew: true,
-    accent: '#8B3A2E',
   },
   {
     id: 'p-008',
     slug: 'lattafa-yara',
+    aliases: ['яра'],
+    illustration: 'lattafa-yara',
     brand: 'Lattafa',
     name: 'Yara',
     concentration: 'EDP',
@@ -160,11 +183,12 @@ export const PRODUCTS: Product[] = [
     description: 'Нежный, сливочный и фруктовый. Милый аромат, который хочется носить каждый день.',
     variants: [{ volumeMl: 100, price: 2700, inStock: true }],
     isNew: true,
-    accent: '#D9A3B6',
   },
   {
     id: 'p-009',
     slug: 'chanel-coco-mademoiselle',
+    aliases: ['коко мадмуазель'],
+    illustration: 'chanel-coco-mademoiselle',
     brand: 'Chanel',
     name: 'Coco Mademoiselle',
     concentration: 'EDP',
@@ -181,11 +205,12 @@ export const PRODUCTS: Product[] = [
       { volumeMl: 100, price: 10500, inStock: true },
     ],
     isBestseller: true,
-    accent: '#C9A0A0',
   },
   {
     id: 'p-010',
     slug: 'pdm-delina',
+    aliases: ['делина'],
+    illustration: 'pdm-delina',
     brand: 'Parfums de Marly',
     name: 'Delina',
     concentration: 'EDP',
@@ -199,11 +224,12 @@ export const PRODUCTS: Product[] = [
     description: 'Роскошная роза с личи и ревенем. Женственный и запоминающийся аромат.',
     variants: [{ volumeMl: 75, price: 13900, inStock: true }],
     isNew: true,
-    accent: '#E7B7C4',
   },
   {
     id: 'p-011',
     slug: 'versace-dylan-blue-femme',
+    aliases: ['дилан блю'],
+    illustration: 'versace-dylan-blue-femme',
     brand: 'Versace',
     name: 'Dylan Blue Pour Femme',
     concentration: 'EDP',
@@ -216,11 +242,12 @@ export const PRODUCTS: Product[] = [
     },
     description: 'Свежий фруктово-цветочный аромат: яблоко, персик и роза.',
     variants: [{ volumeMl: 100, price: 5200, inStock: true }],
-    accent: '#3466A8',
   },
   {
     id: 'p-012',
     slug: 'creed-silver-mountain-water',
+    aliases: ['сильвер маунтин'],
+    illustration: 'creed-silver-mountain-water',
     brand: 'Creed',
     name: 'Silver Mountain Water',
     concentration: 'EDP',
@@ -233,6 +260,5 @@ export const PRODUCTS: Product[] = [
     },
     description: 'Чистый и прозрачный, как горный ручей. Зелёный чай и цитрусы.',
     variants: [{ volumeMl: 100, price: 13500, inStock: true }],
-    accent: '#9FB4C2',
   },
 ];

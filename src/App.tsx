@@ -1,21 +1,20 @@
 /**
- * APP: routing + layout shared by all pages.
- *
- * We use HashRouter, so addresses look like site.kg/#/catalog.
- * It works on ANY static hosting with zero server setup.
- * If you later host on Netlify/Vercel and want clean addresses
- * (site.kg/catalog), switch HashRouter -> BrowserRouter in main.tsx
- * and add a "rewrite all paths to /index.html" rule on the host.
+ * ROUTES + LAYOUT shared by all pages.
+ * Each address is a normal one (site.kg/catalog). `npm run build` also writes
+ * a ready HTML file for each of them, see tools/prerender.mjs.
  */
-import { Route, Routes, useParams } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useLocation, useParams, type RouteObject } from 'react-router-dom';
+import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { ScrollManager } from './components/ScrollManager';
+import { usePageMeta } from './components/usePageMeta';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
 import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ContactsPage } from './pages/ContactsPage';
 import { DeliveryPage } from './pages/DeliveryPage';
+import { FavoritesPage } from './pages/FavoritesPage';
+import { FinderPage } from './pages/FinderPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PerfumePage } from './pages/PerfumePage';
@@ -26,26 +25,39 @@ function PerfumeRoute() {
   return <PerfumePage key={slug} />;
 }
 
-export default function App() {
+function Layout() {
+  usePageMeta();
+  const { pathname } = useLocation();
   return (
     <>
       {/* Lets keyboard users jump straight past the header */}
       <a href="#main" className="skip-link">Перейти к содержимому</a>
-      <ScrollManager />
       <Header />
-      <main id="main" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/catalog" element={<CatalogPage />} />
-          <Route path="/perfume/:slug" element={<PerfumeRoute />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/delivery" element={<DeliveryPage />} />
-          <Route path="/contacts" element={<ContactsPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+      <main id="main" tabIndex={-1} className={pathname === '/' ? 'main--home' : undefined}>
+        <Outlet />
       </main>
       <Footer />
       <WhatsAppFloat />
+      <CartDrawer />
+      {/* New page starts at the top, "Back" returns to where you were */}
+      <ScrollRestoration />
     </>
   );
 }
+
+export const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/catalog', element: <CatalogPage /> },
+      { path: '/perfume/:slug', element: <PerfumeRoute /> },
+      { path: '/finder', element: <FinderPage /> },
+      { path: '/favorites', element: <FavoritesPage /> },
+      { path: '/cart', element: <CartPage /> },
+      { path: '/delivery', element: <DeliveryPage /> },
+      { path: '/contacts', element: <ContactsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+];

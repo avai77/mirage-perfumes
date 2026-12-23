@@ -1,70 +1,72 @@
 /**
- * Sticky site header: logo, navigation, cart button with item count,
- * and a slide-down menu on phones.
+ * Sticky header: logo, navigation, search, favourites, cart,
+ * and a slide-down menu on phones. On the home page it lies over the hero
+ * picture and turns solid after scrolling.
  */
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import logoMark from '../assets/logo-mark.webp';
-import { useCart } from '../context/useCart';
-import { BagIcon, CloseIcon, MenuIcon } from './Icons';
+import { useCart, useFavorites } from '../context/hooks';
+import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from './Icons';
+import { SearchDialog } from './SearchDialog';
 
 const NAV = [
   { to: '/catalog', label: 'Каталог' },
+  { to: '/finder', label: 'Подбор аромата' },
   { to: '/delivery', label: 'Доставка и оплата' },
-  { to: '/contacts', label: 'О нас и контакты' },
+  { to: '/contacts', label: 'Контакты' },
 ];
 
 export function Header() {
-  const { count } = useCart();
+  const { count, setDrawerOpen } = useCart();
+  const { ids } = useFavorites();
   const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { pathname } = useLocation();
   // The menu remembers on which page it was opened. When the page
-  // changes, `menuOpen` becomes false automatically — no effect needed.
+  // changes, `menuOpen` becomes false automatically.
   const [openOnPage, setOpenOnPage] = useState<string | null>(null);
   const menuOpen = openOnPage === pathname;
 
-  // Make the header more compact after scrolling a little.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const clear = pathname === '/' && !scrolled && !menuOpen;
+
   return (
-    <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
-      <div className="container site-header__inner">
-        <Link to="/" className="brand" aria-label="Mirage Perfumes — на главную">
-          <img src={logoMark} alt="" width="22" height="41" className="brand__mark" />
-          <span className="brand__text">
-            <span className="brand__name">Mirage</span>
-            <span className="brand__sub">perfumes.kg</span>
-          </span>
+    <header className={`header ${clear ? 'header--clear' : ''}`}>
+      <div className="container header__inner">
+        <Link to="/" className="brand" aria-label="Mirage Perfumes, на главную">
+          <img src={logoMark} alt="" width="20" height="37" />
+          <span className="brand__name">Mirage</span>
         </Link>
 
-        <nav
-          id="main-nav"
-          className={`site-nav ${menuOpen ? 'site-nav--open' : ''}`}
-          aria-label="Основное меню"
-        >
+        <nav id="main-nav" className={`nav ${menuOpen ? 'nav--open' : ''}`} aria-label="Основное меню">
           <ul>
             {NAV.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} className="site-nav__link">
-                  {item.label}
-                </NavLink>
+                <NavLink to={item.to} onClick={() => setOpenOnPage(null)}>{item.label}</NavLink>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="site-header__actions">
-          <Link to="/cart" className="icon-btn cart-btn" aria-label={`Корзина, товаров: ${count}`}>
-            <BagIcon />
-            {count > 0 && <span className="cart-btn__count">{count}</span>}
+        <div className="header__actions">
+          <button type="button" className="icon-btn" aria-label="Поиск" onClick={() => setSearchOpen(true)}><SearchIcon /></button>
+          <Link to="/favorites" className="icon-btn" aria-label={`Избранное: ${ids.length}`}>
+            <HeartIcon filled={ids.length > 0} />
           </Link>
+          <button type="button" className="icon-btn" aria-label={`Корзина, товаров: ${count}`} onClick={() => setDrawerOpen(true)}>
+            <BagIcon />
+            {count > 0 && <span className="count" key={count}>{count}</span>}
+          </button>
           <button
             type="button"
-            className="icon-btn menu-toggle"
+            className="icon-btn header__menu"
             aria-expanded={menuOpen}
             aria-controls="main-nav"
             aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
@@ -74,6 +76,7 @@ export function Header() {
           </button>
         </div>
       </div>
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }

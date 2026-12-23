@@ -1,5 +1,5 @@
-# Checks that the site still builds (type check + lint + build) on every push
-# and pull request. Hosting/deploys are done by Cloudflare Pages, not here.
+# Checks that the site still builds (lint + tests + build) on every push
+# and pull request. Hosting/deploys are done by Cloudflare, not here.
 name: CI
 
 on:
@@ -21,4 +21,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build

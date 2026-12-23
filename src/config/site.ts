@@ -11,6 +11,21 @@ export const SITE = {
   tagline: 'Нишевая и дизайнерская парфюмерия в Кыргызстане',
 
   /**
+   * The site's own address, e.g. 'https://mirageperfumes.kg' (no "/" at the end).
+   * Set it as a build variable named SITE_URL in Cloudflare
+   * (Settings -> Build -> Variables), not here. WhatsApp and Telegram need it
+   * to show a picture under a shared link, Google needs it for the sitemap.
+   */
+  url: (import.meta.env.SITE_URL ?? '').replace(/\/+$/, ''),
+
+  /**
+   * CRM / Telegram notifications. false = orders go only to WhatsApp.
+   * true = every order is ALSO sent to /api/orders (see worker/index.ts and
+   * the README section "Orders into Telegram or a CRM").
+   */
+  ordersApi: false as boolean,
+
+  /**
    * WhatsApp number in international format, digits only, no "+".
    * 0703 72 00 70  ->  996 703 72 00 70
    */
@@ -28,7 +43,7 @@ export const SITE = {
 
   delivery: {
     price: 'Бесплатно',
-    time: '1–2 дня',
+    time: '1–2\u00a0дня',
     area: 'по всему Кыргызстану',
   },
 

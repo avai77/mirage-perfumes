@@ -1,0 +1,15 @@
+// Cloudflare settings. The name must match the Worker's name in the dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mirage-perfumes",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown addresses get dist/404.html with a real "404" status.
+    "not_found_handling": "404-page",
+    // Only /api/... reaches worker/index.ts, everything else is a plain file.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}
