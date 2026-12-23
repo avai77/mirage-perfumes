@@ -34,6 +34,11 @@ export interface CartContextValue {
   total: number;
   /** Adds a bottle and opens the quick cart. */
   addItem: (product: Product, variant: ProductVariant, quantity?: number) => void;
+  /** Titles of saved bottles that have sold out since. Shown once, then dismissed. */
+  soldOut: string[];
+  dismissSoldOut: () => void;
+  /** Puts a sent order back into the cart. */
+  restore: (lines: SavedLine[]) => void;
   setQuantity: (productId: string, volumeMl: number, quantity: number) => void;
   removeItem: (productId: string, volumeMl: number) => void;
   clear: () => void;

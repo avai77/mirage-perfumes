@@ -1,8 +1,8 @@
 /**
  * HOME PAGE
- *  1. Hero            4. Brands
- *  2. Bestsellers     5. How ordering works
- *  3. Scent finder    6. Reviews (or Instagram while there are none)
+ *  1. Hero            4. Scent finder
+ *  2. Brands          5. How ordering works
+ *  3. Bestsellers     6. Reviews (or Instagram while there are none)
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -56,7 +56,22 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ---------- 2. FEATURED ---------- */}
+      {/* ---------- 2. BRANDS ---------- */}
+      <section className="brand-row" aria-labelledby="brands-title">
+        <div className="container">
+          <h2 id="brands-title" className="visually-hidden">Бренды</h2>
+          <ul className="brands">
+            {brandsOf(products).map(({ name, count }) => (
+              <li key={name}>
+                {/* Opens the catalog already filtered by this brand */}
+                <Link to={`/catalog?brand=${encodeURIComponent(name)}`}>{name}<sup>{count}</sup></Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ---------- 3. FEATURED ---------- */}
       <section className="section" aria-labelledby="featured-title">
         <div className="container">
           <div className="section__head">
@@ -74,7 +89,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ---------- 3. SCENT FINDER ---------- */}
+      {/* ---------- 4. SCENT FINDER ---------- */}
       <section className="section section--dark" aria-labelledby="finder-title">
         <div className="container">
           <div className="split">
@@ -95,35 +110,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ---------- 4. BRANDS ---------- */}
-      <section className="section" aria-labelledby="brands-title">
-        <div className="container">
-          <h2 id="brands-title" className="visually-hidden">Бренды</h2>
-          <ul className="brands">
-            {brandsOf(products).map(({ name, count }) => (
-              <li key={name}>
-                {/* Opens the catalog already filtered by this brand */}
-                <Link to={`/catalog?brand=${encodeURIComponent(name)}`}>{name}<sup>{count}</sup></Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* ---------- 5. HOW IT WORKS ---------- */}
-      <section className="section section--amber" aria-labelledby="how-title">
+      <section className="section section--sand" aria-labelledby="how-title">
         <div className="container">
           <h2 id="how-title">Заказ без регистрации и онлайн-оплаты</h2>
           <ol className="steps">
             <li><h3>Соберите корзину</h3><p>Выберите ароматы и объём, укажите имя, телефон и город.</p></li>
             <li><h3>Отправьте в WhatsApp</h3><p>Готовый текст заказа откроется сам. Мы подтвердим наличие и ответим на вопросы.</p></li>
-            <li><h3>Получите посылку</h3><p>{SITE.delivery.price} {SITE.delivery.area} за {SITE.delivery.time}. Оплата: {SITE.paymentMethods.slice(0, 3).join(', ')}.</p></li>
+            <li><h3>Получите посылку</h3><p>{SITE.delivery.price} {SITE.delivery.area} за {SITE.delivery.time}. Оплата через Mbank, O!Деньги или переводом по номеру телефона.</p></li>
           </ol>
         </div>
       </section>
 
       {/* ---------- 6. REVIEWS ---------- */}
-      <section className="section" aria-labelledby="reviews-title">
+      <section className="section section--tight" aria-labelledby="reviews-title">
         <div className="container">
           {REVIEWS.length > 0 ? (
             <>

@@ -80,6 +80,28 @@ export function buildQuestionMessage(productTitle: string, volumeMl?: number): s
   return `Здравствуйте! Интересует аромат ${productTitle}${size}. Есть в наличии?`;
 }
 
+/** Asking when a sold-out bottle comes back. */
+export function buildRestockMessage(productTitle: string, volumeMl: number): string {
+  return `Здравствуйте! Когда появится ${productTitle}, ${volumeMl} мл?`;
+}
+
+/**
+ * Makes one tidy form out of what people type, or returns null if it can't be a
+ * phone number. "0700 123 456" and "700123456" -> "+996700123456". Numbers from
+ * other countries ("+7 777 ...") are fine too: WhatsApp works everywhere.
+ */
+export function normalizePhone(typed: string): string | null {
+  const digits = typed.replace(/\D/g, '');
+  if (/^(\d)\1+$/.test(digits)) return null; // 0000000000
+  if (digits.length === 9) return `+996${digits}`;
+  if (digits.length === 10 && digits.startsWith('0')) return `+996${digits.slice(1)}`;
+  if (digits.length === 11 && digits.startsWith('8')) return `+7${digits.slice(1)}`;
+  return digits.length >= 10 && digits.length <= 15 && !digits.startsWith('0') ? `+${digits}` : null;
+}
+
+/** Longest texts the form accepts. The Worker checks the same limits. */
+export const LIMITS = { name: 100, phone: 25, city: 100, address: 300, comment: 1000 };
+
 /** "2312-4821": day + month + 4 random digits. Easy to say over the phone. */
 export function newOrderNumber(now = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');

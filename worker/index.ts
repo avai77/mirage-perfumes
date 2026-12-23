@@ -11,7 +11,11 @@
  *
  * The website calls this only when `ordersApi: true` in src/config/site.ts.
  */
+import { PRODUCTS } from '../src/data/products';
+
 export interface Env {
+  /** Set in wrangler.jsonc: at most 5 orders a minute from one address. */
+  ORDER_LIMIT?: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   CRM_WEBHOOK_URL?: string;
@@ -21,7 +25,7 @@ interface OrderIn {
   number: string;
   createdAt: string;
   total: number;
-  items: { brand: string; name: string; concentration: string; volumeMl: number; quantity: number; price: number }[];
+  items: { productId: string; brand: string; name: string; concentration: string; volumeMl: number; quantity: number; price: number }[];
   customer: Record<'name' | 'phone' | 'city' | 'address' | 'deliveryMethod' | 'paymentMethod' | 'comment', string>;
 }
 
@@ -36,12 +40,22 @@ export function isOrder(x: unknown): x is OrderIn {
     !!o && typeof o === 'object' &&
     text(o.number, 20) && text(o.createdAt, 40) && count(o.total) &&
     Array.isArray(o.items) && o.items.length > 0 && o.items.length <= 50 &&
-    o.items.every((i) => !!i && text(i.brand, 80) && text(i.name, 120) && text(i.concentration, 20) &&
+    o.items.every((i) => !!i && text(i.productId, 60) && text(i.brand, 80) && text(i.name, 120) && text(i.concentration, 20) &&
       count(i.volumeMl) && count(i.quantity) && count(i.price)) &&
     !!o.customer && text(o.customer.name, 100) && /^[+\d\s()-]{9,25}$/.test(o.customer.phone) &&
     text(o.customer.city, 100) && text(o.customer.address, 300) && text(o.customer.deliveryMethod, 20) &&
     text(o.customer.paymentMethod, 60) && text(o.customer.comment, 1000)
   );
+}
+
+/**
+ * Prices come from the visitor's browser, where they can be changed. Compares
+ * them with our catalog. If products move to a CRM, compare with the CRM here.
+ */
+export function pricesMatch(o: OrderIn): boolean {
+  const sum = o.items.reduce((s, i) => s + i.price * i.quantity, 0);
+  return sum === o.total && o.items.every((i) =>
+    PRODUCTS.find((p) => p.id === i.productId)?.variants.find((v) => v.volumeMl === i.volumeMl)?.price === i.price);
 }
 
 export function telegramText(o: OrderIn): string {
@@ -51,6 +65,7 @@ export function telegramText(o: OrderIn): string {
     '',
     ...o.items.map((i) => `${i.brand} ${i.name} ${i.concentration}, ${i.volumeMl} мл × ${i.quantity}, ${i.price * i.quantity} сом`),
     `Итого: ${o.total} сом`,
+    ...(pricesMatch(o) ? [] : ['Внимание: цены не совпадают с каталогом, проверьте.']),
     '',
     `${c.name}, ${c.phone}`,
     c.deliveryMethod === 'pickup' ? 'Самовывоз' : `Доставка: ${c.city}, ${c.address}`,
@@ -65,8 +80,11 @@ const post = (url: string, data: unknown) =>
 
 export async function handleOrder(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-  // Only our own pages may send orders from a browser.
+  // Stops other websites. Scripts can fake this header, hence the limit below.
   if (request.headers.get('Origin') !== new URL(request.url).origin) return new Response('Forbidden', { status: 403 });
+
+  const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  if (env.ORDER_LIMIT && !(await env.ORDER_LIMIT.limit({ key: visitor })).success) return new Response('Too many orders', { status: 429 });
 
   const body = await request.text();
   if (body.length > MAX_BYTES) return new Response('Too large', { status: 413 });
@@ -82,7 +100,7 @@ export async function handleOrder(request: Request, env: Env): Promise<Response>
   if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
     jobs.push(post(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, { chat_id: env.TELEGRAM_CHAT_ID, text: telegramText(order) }));
   }
-  if (env.CRM_WEBHOOK_URL) jobs.push(post(env.CRM_WEBHOOK_URL, order));
+  if (env.CRM_WEBHOOK_URL) jobs.push(post(env.CRM_WEBHOOK_URL, { ...order, pricesMatch: pricesMatch(order) }));
   if (!jobs.length) return new Response('Orders are not connected yet', { status: 503 });
 
   const failed = (await Promise.allSettled(jobs)).filter((r) => r.status === 'rejected');

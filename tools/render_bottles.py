@@ -161,7 +161,7 @@ def inset(profile, t, z0, z1):
     return rounded(pts, .03, 4)
 
 
-def bottle(shape, liquid, cap, cap_mat, glass_tint='#ffffff', fill=.8, rot=0, x=0, y=0):
+def bottle(shape, liquid, cap, cap_mat, glass_tint='#ffffff', fill=.8, rot=0, x=0, y=0, z=0):
     s = SHAPES[shape]
     prof = rounded([(max(w, .0001), z) for w, z in s['p']], s['r'])
     top = s['p'][-1][1]
@@ -183,7 +183,7 @@ def bottle(shape, liquid, cap, cap_mat, glass_tint='#ffffff', fill=.8, rot=0, x=
     for o in objs:
         o.parent = e
     e.rotation_euler[2] = math.radians(rot)
-    e.location = (x, y, 0.002)
+    e.location = (x, y, z + 0.002)
 
 
 # ------------------------------------------------------------------- scene
@@ -341,15 +341,52 @@ def light_rig(tgt=(0, 0, .6), x=0):
     softbox((x, -9, 5.8), tgt, (5, 2.4), 260)  # catches the sloped gold caps
 
 
+# Each scent family gets its own stage, so the catalog doesn't repeat one picture.
+#   sun = (left/right, height, radius) or None; cam = (height, distance); at = point the camera looks at
+#   ripple = how restless the water is; plinth = what the bottle stands on
+STAGES = {
+    'fresh':  dict(sun=(4.0, 2.0, 1.15), cam=(2.3, 7.4), at=.62, ripple=.16, plinth=None),
+    'floral': dict(sun=(0, 2.35, 3.65), cam=(1.02, 7.2), at=.50, ripple=.03, plinth=None),
+    'spice':  dict(sun=(-3.6, .9, 2.9), cam=(.95, 7.9), at=.80, ripple=.05, plinth='block'),
+    'sweet':  dict(sun=(0, 5.2, 6.4), cam=(1.5, 8.2), at=.78, ripple=.03, plinth='disc'),
+    'wood':   dict(sun=(3.4, 3.6, 2.2), cam=(1.1, 7.6), at=.86, ripple=.05, plinth='steps'),
+}
+STAGE_OF = {
+    'default': 'floral', 'pdm-delina': 'floral', 'lattafa-yara': 'floral', 'chanel-coco-mademoiselle': 'wood',
+    'dior-sauvage-edp': 'fresh', 'chanel-allure-homme-sport': 'fresh', 'creed-silver-mountain-water': 'fresh',
+    'lattafa-asad': 'spice', 'lattafa-khamrah': 'spice', 'tom-ford-tobacco-vanille': 'sweet', 'versace-eros-edt': 'sweet',
+    'creed-aventus': 'wood', 'versace-dylan-blue-femme': 'floral',
+}
+
+
+def plinth(kind, color):
+    """Stone the bottle stands on. Returns the height of its top."""
+    stone = principled(rgb(color), 0, .38, .2)
+    if kind == 'block':
+        loft('stone', rounded([(.0001, -.2), (.95, -.2), (.95, .34), (.0001, .34)], .02), .7, 12, stone)
+        return .34
+    if kind == 'disc':
+        loft('stone', rounded([(.0001, -.2), (.92, -.2), (.92, .22), (.0001, .22)], .025), 1, 2, stone)
+        return .22
+    if kind == 'steps':
+        loft('stone', rounded([(.0001, -.2), (1.15, -.2), (1.15, .16), (.0001, .16)], .015), .75, 12, stone)
+        loft('stone', rounded([(.0001, .16), (.74, .16), (.74, .36), (.0001, .36)], .015), .85, 12, stone)
+        return .36
+    return 0
+
+
 def render_product(slug, out, w=800, h=1000, samples=112):
-    c = PRODUCTS[slug]
+    c, st = PRODUCTS[slug], STAGES[STAGE_OF[slug]]
     sc = reset()
     sky(sc, *c['sky'])
-    water('#d8d8d8', .035, 4)
-    sun_disc(0, 2.35, 3.65, c['sun'], 2.6)
-    bottle(c['shape'], c['liquid'], c['cap'], c['mat'], rot=c.get('rot', 14))
-    light_rig()
-    camera(sc, (0, -7.2, 1.02), (0, 0, .50), 85, w, h)
+    water('#d8d8d8', st['ripple'], 4)
+    sx, sz, sr = st['sun']
+    sun_disc(sx, sz, sr, c['sun'], 2.6)
+    z = plinth(st['plinth'], c['sky'][1])
+    bottle(c['shape'], c['liquid'], c['cap'], c['mat'], rot=c.get('rot', 14), z=z)
+    light_rig((0, 0, .6 + z))
+    height, dist = st['cam']
+    camera(sc, (0, -dist, height), (0, 0, st['at']), 85, w, h)
     save(sc, os.path.join(out, slug), samples)
 
 

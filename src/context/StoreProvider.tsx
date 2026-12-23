@@ -18,11 +18,11 @@ const MAX_QUANTITY = 99;
 type Action =
   | ({ type: 'add' } & SavedLine)
   | ({ type: 'set' } & SavedLine)
-  | { type: 'clear' };
+  | { type: 'replace'; lines: SavedLine[] };
 
 /** Pure function: takes the old cart + an action, returns the new cart. */
 function cartReducer(state: SavedLine[], action: Action): SavedLine[] {
-  if (action.type === 'clear') return [];
+  if (action.type === 'replace') return action.lines;
   const { productId, volumeMl } = action;
   const same = (l: SavedLine) => l.productId === productId && l.volumeMl === volumeMl;
   const old = state.find(same);
@@ -32,7 +32,7 @@ function cartReducer(state: SavedLine[], action: Action): SavedLine[] {
   return state.map((l) => (same(l) ? { ...l, quantity } : l));
 }
 
-/** Joins the saved lines with the catalog. Bottles that are gone or sold out drop out. */
+/** Joins the saved lines with the catalog. Bottles that are gone or sold out are left out. */
 function toItems(lines: SavedLine[], products: Product[]): CartItem[] {
   return lines.flatMap(({ productId, volumeMl, quantity }) => {
     const p = products.find((x) => x.id === productId);
@@ -53,6 +53,7 @@ export function StoreProvider({ products, children }: { products: Product[]; chi
 
   const cart = useMemo<CartContextValue>(() => {
     const items = toItems(lines, products);
+    const available = (l: SavedLine) => items.some((i) => i.productId === l.productId && i.volumeMl === l.volumeMl);
     return {
       items,
       count: items.reduce((sum, i) => sum + i.quantity, 0),
@@ -61,9 +62,15 @@ export function StoreProvider({ products, children }: { products: Product[]; chi
         dispatch({ type: 'add', productId: product.id, volumeMl: variant.volumeMl, quantity });
         setDrawerOpen(true);
       },
+      soldOut: lines.filter((l) => !available(l)).map((l) => {
+        const p = products.find((x) => x.id === l.productId);
+        return p ? `${p.brand} ${p.name}, ${l.volumeMl} мл` : 'аромат, которого больше нет в каталоге';
+      }),
+      dismissSoldOut: () => dispatch({ type: 'replace', lines: lines.filter(available) }),
+      restore: (saved) => dispatch({ type: 'replace', lines: saved.map(({ productId, volumeMl, quantity }) => ({ productId, volumeMl, quantity })) }),
       setQuantity: (productId, volumeMl, quantity) => dispatch({ type: 'set', productId, volumeMl, quantity }),
       removeItem: (productId, volumeMl) => dispatch({ type: 'set', productId, volumeMl, quantity: 0 }),
-      clear: () => dispatch({ type: 'clear' }),
+      clear: () => dispatch({ type: 'replace', lines: [] }),
       drawerOpen,
       setDrawerOpen,
     };

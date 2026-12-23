@@ -33,6 +33,18 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Tells the shopper when a saved bottle has sold out, instead of dropping it silently. */
+export function SoldOutNotice() {
+  const { soldOut, dismissSoldOut } = useCart();
+  if (!soldOut.length) return null;
+  return (
+    <div className="notice" role="status">
+      <p>Уже нет в наличии: {soldOut.join('; ')}. В заказ не войдёт.</p>
+      <button type="button" className="text-btn" onClick={dismissSoldOut}>Понятно</button>
+    </div>
+  );
+}
+
 export function Quantity({ value, label, min = 0, onChange }: { value: number; label: string; min?: number; onChange: (q: number) => void }) {
   return (
     <div className="qty" role="group" aria-label={`Количество: ${label}`}>

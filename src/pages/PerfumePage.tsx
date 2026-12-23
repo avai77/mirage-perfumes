@@ -1,15 +1,16 @@
 /** PRODUCT PAGE: /perfume/:slug */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Quantity } from '../components/CartLines';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { ShareIcon, WhatsAppIcon } from '../components/Icons';
+import { PriceNote } from '../components/PriceNote';
 import { ProductCard } from '../components/ProductCard';
 import { ProductImage } from '../components/ProductImage';
 import { SITE } from '../config/site';
 import { useCart, useProducts } from '../context/hooks';
 import { FAMILIES, scentProfile, similarProducts } from '../lib/scent';
-import { buildQuestionMessage, whatsappLink } from '../services/orderService';
+import { buildQuestionMessage, buildRestockMessage, whatsappLink } from '../services/orderService';
 import { CONCENTRATION_LABELS, formatPrice, GENDER_LABELS, VIBE_LABELS } from '../utils/format';
 
 /** When each layer of the perfume opens up. General rule, the same for every perfume. */
@@ -28,6 +29,16 @@ export function PerfumePage() {
   const [quantity, setQuantity] = useState(1);
   const [copied, setCopied] = useState(false);
 
+  // Phones: the fixed buy bar appears only after the main buttons have scrolled away.
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
+  useEffect(() => {
+    if (!buyRef.current) return;
+    const observer = new IntersectionObserver(([e]) => setBarVisible(!e.isIntersecting && e.boundingClientRect.top < 0));
+    observer.observe(buyRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   if (!product) {
     return (
       <div className="container page empty">
@@ -40,7 +51,7 @@ export function PerfumePage() {
 
   const variant = product.variants[index];
   const title = `${product.brand} ${product.name}`;
-  const ask = whatsappLink(buildQuestionMessage(title, variant.volumeMl));
+  const ask = whatsappLink(variant.inStock ? buildQuestionMessage(title, variant.volumeMl) : buildRestockMessage(title, variant.volumeMl));
   const add = () => addItem(product, variant, quantity);
 
   /** Phone: the system "share" menu. Computer: copies the link. */
@@ -88,14 +99,13 @@ export function PerfumePage() {
             <Quantity value={quantity} min={1} label={title} onChange={setQuantity} />
           </div>
 
-          <div className="pdp__buy">
-            <button type="button" className="btn btn--gold" disabled={!variant.inStock} onClick={add}>
-              {variant.inStock ? 'В корзину' : 'Нет в наличии'}
-            </button>
-            <a className="btn btn--line" href={ask} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon size={20} /> <span>Спросить</span>
+          <div className="pdp__buy" ref={buyRef}>
+            {variant.inStock && <button type="button" className="btn btn--gold" onClick={add}>В корзину</button>}
+            <a className={`btn ${variant.inStock ? 'btn--line' : 'btn--gold'}`} href={ask} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon size={20} /> <span>{variant.inStock ? 'Спросить' : 'Узнать о поступлении'}</span>
             </a>
           </div>
+          <PriceNote />
           <div className="pdp__extra">
             <FavoriteButton product={product} />
             <button type="button" className="icon-btn" onClick={share} aria-label="Поделиться ссылкой"><ShareIcon /></button>
@@ -122,7 +132,7 @@ export function PerfumePage() {
             </dl>
           </div>
           <div>
-            <h2>Из чего состоит</h2>
+            <h2>Характер аромата</h2>
             <ul className="profile">
               {scentProfile(product).map(({ family, share }) => (
                 <li key={family}>
@@ -132,7 +142,7 @@ export function PerfumePage() {
                 </li>
               ))}
             </ul>
-            <p className="scent__when">{product.vibes.map((v) => VIBE_LABELS[v].title).join(', ')}</p>
+            <p className="scent__when">Примерно, по списку нот. Когда носить: {product.vibes.map((v) => VIBE_LABELS[v].title.toLowerCase()).join(', ')}.</p>
           </div>
         </div>
       </section>
@@ -149,10 +159,12 @@ export function PerfumePage() {
       </section>
 
       {/* Phones: price and buttons always within reach of the thumb */}
-      <div className="buybar">
+      <div className={`buybar ${barVisible ? 'buybar--on' : ''}`} inert={!barVisible}>
         <p><span>{variant.volumeMl} мл</span><strong>{formatPrice(variant.price * quantity)}</strong></p>
         <a className="icon-btn" href={ask} target="_blank" rel="noopener noreferrer" aria-label="Спросить в WhatsApp"><WhatsAppIcon /></a>
-        <button type="button" className="btn btn--gold" disabled={!variant.inStock} onClick={add}>В корзину</button>
+        {variant.inStock
+          ? <button type="button" className="btn btn--gold" onClick={add}>В корзину</button>
+          : <a className="btn btn--gold" href={ask} target="_blank" rel="noopener noreferrer">Когда появится?</a>}
       </div>
     </>
   );

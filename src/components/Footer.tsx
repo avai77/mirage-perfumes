@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { SITE } from '../config/site';
 import { whatsappLink } from '../services/orderService';
 import { InstagramIcon, TelegramIcon, WhatsAppIcon } from './Icons';
@@ -13,10 +13,12 @@ const LINKS = [
 const YEAR = new Date().getFullYear();
 
 export function Footer() {
+  // At checkout nothing should compete with the order button.
+  const short = useLocation().pathname === '/cart';
   return (
-    <footer className="footer">
+    <footer className={`footer ${short ? 'footer--short' : ''}`}>
       <div className="container">
-        <div className="footer__ask">
+        {!short && <div className="footer__ask">
           <h2>Не нашли свой аромат?</h2>
           <div>
             <p>Напишите название или просто опишите, что любите. Подскажем и проверим наличие.</p>
@@ -24,7 +26,7 @@ export function Footer() {
               <WhatsAppIcon size={20} /> Написать в WhatsApp
             </a>
           </div>
-        </div>
+        </div>}
 
         <div className="footer__grid">
           <nav aria-label="Меню в подвале">
@@ -43,7 +45,7 @@ export function Footer() {
         </div>
         <p className="footer__legal">© {YEAR} {SITE.name}. Названия брендов принадлежат их владельцам.</p>
       </div>
-      <p className="footer__word" aria-hidden="true">Mirage</p>
+      {!short && <p className="footer__word" aria-hidden="true">Mirage</p>}
     </footer>
   );
 }

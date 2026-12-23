@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { WhatsAppIcon } from '../components/Icons';
 import { ProductCard } from '../components/ProductCard';
 import { useProducts } from '../context/hooks';
-import { FAMILIES, FAMILY_IDS, findScents, type FinderAnswers } from '../lib/scent';
+import { FAMILIES, FAMILY_IDS, findScents, type FinderAnswers, type FinderMatch } from '../lib/scent';
 import { whatsappLink } from '../services/orderService';
 import type { Vibe } from '../types/product';
 import { formatPrice, VIBE_LABELS } from '../utils/format';
@@ -95,25 +95,21 @@ export function FinderPage() {
     budget !== '0' && chosen[3]!.label.toLowerCase(),
   ].filter(Boolean).join(', ');
 
+  const exact = matches.filter((m) => !m.misses.length);
+  const near = matches.filter((m) => m.misses.length);
+
   return (
     <div className="container page">
-      <h1>{matches.length ? 'Вам могут подойти' : 'Готового совпадения нет'}</h1>
+      <h1>{exact.length ? 'Вам могут подойти' : 'Точного совпадения нет'}</h1>
       <p className="lead">Вы выбрали: {summary}.</p>
-      {matches.length > 0 ? (
-        <div className="grid grid--three">
-          <h2 className="visually-hidden">Список ароматов</h2>
-          {matches.map(({ product, reasons }) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              sizes="(min-width: 1000px) 33vw, 50vw"
-              note={reasons.length ? `Почему: ${reasons.join('; ')}` : undefined}
-            />
-          ))}
-        </div>
-      ) : (
-        <p>Попробуйте другой бюджет или напишите нам, подберём вместе.</p>
+      {exact.length > 0 && <Results matches={exact} />}
+      {near.length > 0 && (
+        <section className="near">
+          <h2>Близко, но не совсем</h2>
+          <Results matches={near} />
+        </section>
       )}
+      {!matches.length && <p className="lead">Попробуйте другой бюджет или напишите нам, подберём вместе.</p>}
       <div className="actions">
         <a className="btn btn--dark" href={whatsappLink(`Здравствуйте! Мой подбор на сайте: ${summary}. Что посоветуете?`)} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon size={20} /> Посоветоваться в WhatsApp
@@ -121,6 +117,22 @@ export function FinderPage() {
         <button type="button" className="btn btn--line" onClick={() => setParams({})}>Пройти заново</button>
         <Link to="/catalog" className="btn btn--line">Весь каталог</Link>
       </div>
+    </div>
+  );
+}
+
+function Results({ matches }: { matches: FinderMatch[] }) {
+  return (
+    <div className="grid grid--three">
+      <h2 className="visually-hidden">Список ароматов</h2>
+      {matches.map(({ product, reasons, misses }) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          sizes="(min-width: 700px) 33vw, 50vw"
+          note={`Подходит: ${reasons.join('; ')}.${misses.length ? ` Но ${misses.join('; ')}.` : ''}`}
+        />
+      ))}
     </div>
   );
 }

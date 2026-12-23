@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Link, useViewTransitionState } from 'react-router-dom';
 import { useCart } from '../context/hooks';
 import type { Product } from '../types/product';
+import { buildRestockMessage, whatsappLink } from '../services/orderService';
 import { formatPrice, GENDER_LABELS } from '../utils/format';
 import { FavoriteButton } from './FavoriteButton';
 import { BagIcon } from './Icons';
@@ -25,6 +26,7 @@ export function ProductCard({ product, sizes = '(min-width: 1000px) 25vw, 50vw',
   const [index, setIndex] = useState(() => Math.max(0, product.variants.findIndex((v) => v.inStock)));
   const variant = product.variants[index];
   const { top, heart, base } = product.notes;
+  const badge = !product.variants.some((v) => v.inStock) ? 'Нет в наличии' : product.isNew ? 'Новинка' : product.isBestseller ? 'Хит' : '';
 
   // While moving to this perfume's page, the picture "flies" to its new place.
   const to = `/perfume/${product.slug}`;
@@ -36,9 +38,7 @@ export function ProductCard({ product, sizes = '(min-width: 1000px) 25vw, 50vw',
         <Link to={to} viewTransition tabIndex={-1} aria-hidden="true">
           <ProductImage product={product} sizes={sizes} decorative viewTransitionName={flying ? 'perfume' : undefined} />
         </Link>
-        {(product.isNew || product.isBestseller) && (
-          <span className="card__badge">{product.isNew ? 'Новинка' : 'Хит'}</span>
-        )}
+        {badge && <span className="card__badge">{badge}</span>}
         <FavoriteButton product={product} className="card__favorite" />
       </div>
 
@@ -69,16 +69,21 @@ export function ProductCard({ product, sizes = '(min-width: 1000px) 25vw, 50vw',
           <span className="price__now">{formatPrice(variant.price)}</span>
           {variant.oldPrice && <s className="price__old"><span className="visually-hidden">Раньше </span>{formatPrice(variant.oldPrice)}</s>}
         </p>
-        <button
-          type="button"
-          className="card__add"
-          disabled={!variant.inStock}
-          onClick={() => addItem(product, variant)}
-          aria-label={`В корзину: ${product.brand} ${product.name}, ${variant.volumeMl} мл`}
-        >
-          <BagIcon size={20} />
-          <span className="card__add-text">{variant.inStock ? 'В корзину' : 'Нет в наличии'}</span>
-        </button>
+        {variant.inStock ? (
+          <button
+            type="button"
+            className="card__add"
+            onClick={() => addItem(product, variant)}
+            aria-label={`В корзину: ${product.brand} ${product.name}, ${variant.volumeMl} мл`}
+          >
+            <BagIcon size={20} />
+            <span className="card__add-text">В корзину</span>
+          </button>
+        ) : (
+          <a className="card__ask" href={whatsappLink(buildRestockMessage(`${product.brand} ${product.name}`, variant.volumeMl))} target="_blank" rel="noopener noreferrer">
+            Когда появится?
+          </a>
+        )}
       </div>
     </article>
   );

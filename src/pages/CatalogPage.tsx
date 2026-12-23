@@ -66,7 +66,7 @@ export function CatalogPage() {
   return (
     <div className="container page">
       <h1>{brands.length === 1 ? brands[0] : 'Каталог ароматов'}</h1>
-      {CATALOG_IS_SAMPLE && <p className="lead">Каталог обновляется. Точную цену и наличие подтвердим в WhatsApp перед отправкой.</p>}
+      {CATALOG_IS_SAMPLE && <p className="lead">Точную цену и наличие подтвердим в WhatsApp до оплаты. Картинки пока иллюстрации, а не фото флаконов.</p>}
 
       <div className="toolbar">
         <div className="tabs" role="group" aria-label="Для кого">

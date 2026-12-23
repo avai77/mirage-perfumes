@@ -13,6 +13,21 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Remembers buttons pressed before the site has loaded, see src/lib/earlyTaps.ts
+      (function () {
+        var taps = [];
+        function onClick(e) {
+          var b = e.target.closest && e.target.closest('#root button');
+          if (!b) return;
+          var label = b.getAttribute('aria-label') || b.textContent;
+          if (taps.indexOf(label) < 0) taps.push(label);
+          b.classList.add('is-waiting');
+        }
+        document.addEventListener('click', onClick, true);
+        window.__early = { taps: taps, stop: function () { document.removeEventListener('click', onClick, true); } };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

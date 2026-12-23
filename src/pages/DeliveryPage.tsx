@@ -17,19 +17,19 @@ export function DeliveryPage() {
         <div className="facts">
           <section>
             <h2>{SITE.delivery.price}</h2>
-            <p>Доставка {SITE.delivery.area}, в Бишкек и во все регионы.</p>
+            <p>Доставляем {SITE.delivery.area}: в города и сёла.</p>
           </section>
           <section>
             <h2>{SITE.delivery.time}</h2>
-            <p>Столько занимает доставка. После оформления менеджер напишет в WhatsApp и уточнит детали.</p>
+            <p>Столько занимает доставка. Детали уточним в WhatsApp после заказа.</p>
           </section>
           <section>
             <h2>{SITE.pickupAddress}</h2>
-            <p>Самовывоз в городе {SITE.city}. Шоурума нет, поэтому время согласуем заранее.</p>
+            <p>Самовывоз в Бишкеке. Шоурума нет, поэтому время согласуем заранее.</p>
           </section>
         </div>
       </div>
-      <section className="section section--amber">
+      <section className="section section--sand">
         <div className="container split">
           <h2>Как оплатить</h2>
           <ul className="plain">{SITE.paymentMethods.map((m) => <li key={m}>{m}</li>)}</ul>

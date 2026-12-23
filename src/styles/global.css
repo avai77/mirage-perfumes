@@ -15,7 +15,6 @@
   --ink: #1d130c;          /* text on light */
   --ivory: #f7f2ea;        /* page background */
   --sand: #ece2d2;         /* quiet surfaces, picture placeholders */
-  --amber: #df9a4a;        /* the evening sky from the hero */
   --gold: #e0b266;         /* logo gold: buttons, accents on dark */
   --muted: #6a5c50;        /* secondary text on light */
   --muted-dark: #c9b7a3;   /* secondary text on dark */
@@ -61,6 +60,7 @@ address { font-style: normal; }
 main:focus { outline: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
 .skip-link { position: fixed; left: 1rem; top: -100px; z-index: 100; background: var(--gold); color: var(--ink); padding: 0.7rem 1rem; }
 .skip-link:focus { top: 1rem; }
 
@@ -69,7 +69,8 @@ main:focus { outline: none; }
 .page { padding-block: clamp(2.5rem, 6vw, 5rem) var(--space); min-height: 70vh; }
 .section { padding-block: var(--space); }
 .section--dark { background: var(--night); color: var(--ivory); }
-.section--amber { background: var(--amber); }
+.section--sand { background: var(--sand); }
+.section--tight { padding-block: calc(var(--space) * 0.7); }
 .section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 2rem; margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
 .section__more { margin-top: clamp(2.5rem, 5vw, 4rem); text-align: center; }
 
@@ -112,6 +113,10 @@ div.empty:not(.page) { padding-block: 3rem; }
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
 
+/* Pressed before the site was ready: it will react in a moment */
+.is-waiting { opacity: 0.55; animation: wait 0.9s infinite alternate; }
+@keyframes wait { to { opacity: 0.9; } }
+
 /* Underlined text tabs */
 .tabs { display: flex; gap: 1.5rem; overflow-x: auto; scrollbar-width: none; }
 .tabs button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; }
@@ -125,6 +130,7 @@ div.empty:not(.page) { padding-block: 3rem; }
 .brand img { height: 34px; width: auto; mix-blend-mode: lighten; } /* hides the logo's black background */
 .brand__name { font: 500 1.6rem/1 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; }
 .header__actions { display: flex; margin-right: -0.6rem; }
+@media (max-width: 340px) { .header__actions .icon-btn { width: 40px; } }   /* very small phones */
 .count {
   position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
   display: grid; place-items: center; background: var(--gold); color: var(--ink); font-size: 0.72rem; font-weight: 700;
@@ -206,7 +212,7 @@ div.empty:not(.page) { padding-block: 3rem; }
 .card__buy { margin-top: auto; padding-top: 0.4rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .card__add { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 46px; min-height: 46px; padding: 0 0.75rem; border: 0; border-radius: 2px; background: var(--ink); color: var(--ivory); font-weight: 600; font-size: 0.9rem; transition: background-color 0.25s, color 0.25s; }
 .card__add:hover:not(:disabled) { background: var(--gold); color: var(--ink); }
-.card__add:disabled { opacity: 0.4; cursor: not-allowed; }
+.card__ask { font-size: 0.9rem; padding-block: 0.7rem; text-align: right; }
 @media (max-width: 1239px) { .card__add-text { display: none; } }
 
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
@@ -227,7 +233,11 @@ div.empty:not(.page) { padding-block: 3rem; }
 .family__name { font: 500 clamp(1.5rem, 2.1vw, 1.9rem)/1.05 var(--serif); }
 .family__hint { font-size: 0.875rem; margin-top: 0.4rem; }
 
-.brands { display: flex; flex-wrap: wrap; gap: 0.1em 0.75em; font: 500 clamp(2.4rem, 7.4vw, 6.6rem)/1.08 var(--serif); letter-spacing: -0.02em; }
+.brand-row { border-bottom: 1px solid var(--line); }
+.brands { display: flex; gap: 0 2rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); font: 500 clamp(1.5rem, 2.3vw, 2.1rem)/1 var(--serif); }
+.brands li { flex: none; }
+.brands a { display: block; padding-block: 1.4rem; }
+@media (min-width: 1100px) { .brands { justify-content: space-between; } }
 .brands a { text-decoration: none; transition: color 0.3s; }
 .brands sup { font: 500 0.9rem/1 var(--sans); letter-spacing: 0; vertical-align: super; margin-left: 0.3em; color: var(--muted); }
 @media (hover: hover) { .brands:hover a { color: #b7a48f; } .brands a:hover { color: var(--ink); } }
@@ -235,7 +245,7 @@ div.empty:not(.page) { padding-block: 3rem; }
 .steps { display: grid; gap: 2rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
 .steps li { border-top: 1px solid var(--ink); padding-top: 1.1rem; }
 .steps p { margin-top: 0.6rem; max-width: 26rem; }
-.section--amber h2 { max-width: 18ch; }
+.section--sand .container > h2 { max-width: 18ch; }
 @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
 
 .reviews { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
@@ -257,7 +267,7 @@ div.empty:not(.page) { padding-block: 3rem; }
 
 /* ---------- 10. Perfume page ---------- */
 .pdp__media { position: relative; }
-.pdp__media .product-image { max-height: 74svh; object-position: 50% 45%; }
+.pdp__media .product-image { max-height: 46svh; object-position: 50% 45%; }
 .pdp__caption { position: absolute; left: 0; bottom: 0; right: 0; padding: 2rem var(--gutter) 0.75rem; font-size: 0.8125rem; color: #fff; background: linear-gradient(to top, rgb(18 10 6 / 0.6), transparent); }
 .pdp__info { padding: 1.75rem var(--gutter) 3rem; }
 .crumbs { font-size: 0.875rem; color: var(--muted); }
@@ -301,7 +311,8 @@ div.empty:not(.page) { padding-block: 3rem; }
 @media (min-width: 900px) { .scent { grid-template-columns: 1.15fr 0.85fr; gap: 6rem; } }
 
 /* Fixed buy bar on phones */
-.buybar { position: fixed; inset: auto 0 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--ivory); border-top: 1px solid var(--line); }
+.buybar { position: fixed; inset: auto 0 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--ivory); border-top: 1px solid var(--line); transform: translateY(100%); transition: transform 0.3s var(--ease); }
+.buybar--on { transform: none; }
 .buybar p { flex: 1; line-height: 1.25; }
 .buybar p span { display: block; font-size: 0.8125rem; color: var(--muted); }
 .buybar .icon-btn { color: var(--whatsapp); }
@@ -340,6 +351,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .dialog--top .dialog__panel { max-width: 900px; margin-inline: auto; padding-bottom: 2.5rem; }
 .dialog__head { display: flex; align-items: center; justify-content: space-between; margin-right: -0.6rem; }
 .dialog__title { font-size: 2rem; }
+.notice { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 1rem; margin-block: 0.5rem 1rem; background: var(--sand); }
+.sent__after { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.5rem; }
+.near { margin-top: clamp(3rem, 6vw, 5rem); }
+.footer--short { padding-top: 1rem; padding-bottom: 1.5rem; }
+.footer--short .footer__grid { border-top: 0; }
 .drawer-body { flex: 1; overflow-y: auto; margin-block: 0.5rem; }
 .drawer-foot { display: grid; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 .drawer-empty { display: grid; gap: 0.75rem; margin-top: 1.5rem; }

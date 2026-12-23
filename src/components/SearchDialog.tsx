@@ -26,7 +26,9 @@ function SearchBox({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const typed = query.trim() !== '';
-  const found = typed ? searchProducts(products, query) : sortProducts(products, 'popular');
+  const popular = sortProducts(products, 'popular');
+  const found = typed ? searchProducts(products, query) : popular;
+  const shown = (found.length ? found : popular).slice(0, LIMIT);
   const showAll = () => {
     onClose();
     navigate(`/catalog?q=${encodeURIComponent(query.trim())}`);
@@ -50,11 +52,10 @@ function SearchBox({ onClose }: { onClose: () => void }) {
         {EXAMPLES.map((x) => <button key={x} type="button" className="chip" onClick={() => setQuery(x)}>{x}</button>)}
       </div>
       <p className="search__count" aria-live="polite">
-        {!typed ? 'Популярное' : found.length ? `Нашлось ${found.length} ${plural(found.length, ['аромат', 'аромата', 'ароматов'])}` : 'Такого аромата на сайте нет'}
+        {!typed ? 'Популярное' : found.length ? `${plural(found.length, ['Нашёлся', 'Нашлось', 'Нашлось'])} ${found.length} ${plural(found.length, ['аромат', 'аромата', 'ароматов'])}` : `По запросу «${query.trim()}» ничего не нашли. Посмотрите популярное или спросите нас.`}
       </p>
-      {found.length > 0 ? (
-        <ul className="search__results">
-          {found.slice(0, LIMIT).map((p) => (
+      <ul className="search__results">
+          {shown.map((p) => (
             <li key={p.id}>
               <Link to={`/perfume/${p.slug}`} className="search__item" onClick={onClose}>
                 <span className="search__img"><ProductImage product={p} sizes="64px" decorative /></span>
@@ -66,8 +67,8 @@ function SearchBox({ onClose }: { onClose: () => void }) {
               </Link>
             </li>
           ))}
-        </ul>
-      ) : (
+      </ul>
+      {!found.length && (
         <a className="btn btn--dark" href={whatsappLink(buildWishMessage(query.trim()))} target="_blank" rel="noopener noreferrer">
           Спросить про «{query.trim()}» в WhatsApp
         </a>
