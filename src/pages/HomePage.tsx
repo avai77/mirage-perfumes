@@ -26,16 +26,6 @@ const TABS: { id: string; label: string; test: (p: Product) => boolean }[] = [
 ];
 const FEATURED_LIMIT = 4;
 
-/** Pictures behind the scent families, from /public/bottles. */
-const FAMILY_PICTURES: Record<(typeof FAMILY_IDS)[number], string> = {
-  fresh: 'creed-silver-mountain-water',
-  floral: 'pdm-delina',
-  fruit: 'lattafa-yara',
-  spice: 'lattafa-khamrah',
-  sweet: 'tom-ford-tobacco-vanille',
-  wood: 'dior-sauvage-edp',
-};
-
 export function HomePage() {
   const products = useProducts();
   const [tab, setTab] = useState(TABS[0]);
@@ -99,8 +89,11 @@ export function HomePage() {
           <ul className="families">
             {FAMILY_IDS.map((f) => (
               <li key={f}>
-                <Link to={`/finder?family=${f}`} className="family">
-                  <img src={publicUrl(`/bottles/${FAMILY_PICTURES[f]}-400.webp`)} alt="" width="400" height="500" loading="lazy" />
+                {/* A small mirage: the sky and sun are CSS, the object is a cut-out picture, shown twice for the reflection */}
+                <Link to={`/finder?family=${f}`} className={`family family--${f}`}>
+                  <span className="family__sun" />
+                  <img className="family__mirror" src={publicUrl(`/notes/${f}.webp`)} alt="" width="720" height="720" loading="lazy" />
+                  <img className="family__object" src={publicUrl(`/notes/${f}.webp`)} alt="" width="720" height="720" loading="lazy" />
                   <span className="family__name">{FAMILIES[f].label}</span>
                   <span className="family__hint">{FAMILIES[f].hint}</span>
                 </Link>

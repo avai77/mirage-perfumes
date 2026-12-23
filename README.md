@@ -53,7 +53,7 @@ src/
   styles/global.css         all styles, mobile-first
 worker/index.ts             small server part: passes orders to Telegram or a CRM
 tools/prerender.mjs         writes a finished HTML file for every page
-tools/*.py                  made the bottle pictures (not needed to run the site)
+tools/*.py                  made the bottle and scent pictures (not needed to run the site)
 ```
 
 The bottle pictures are illustrations, not photos of the real bottles, and the
